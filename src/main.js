@@ -7,6 +7,8 @@ const {spawn,execFile}=require('node:child_process');
 const {promisify}=require('node:util');
 const execFileAsync=promisify(execFile);
 let openUtauPreview=null;
+let openUtauPreviewPid=null;
+let previewStopInProgress=false;
 const appData=()=>path.join(app.getPath('userData'),'OpenUtau');
 const settingsPath=()=>path.join(app.getPath('userData'),'settings.json');
 async function readSettings(){try{return JSON.parse(await fs.readFile(settingsPath(),'utf8'))}catch{return {openUtauPath:''}}}
@@ -21,14 +23,15 @@ async function performOpenUtauSetup(sendStatus=()=>{}){const settings=await read
 }
 let openUtauSetupPromise=null;
 function ensureOpenUtau(sendStatus=()=>{}){if(!openUtauSetupPromise)openUtauSetupPromise=performOpenUtauSetup(sendStatus).finally(()=>{openUtauSetupPromise=null});return openUtauSetupPromise}
-function launchOpenUtau(exe,file){return new Promise((resolve,reject)=>{const child=spawn(exe,[file],{detached:true,stdio:'ignore',windowsHide:false});child.once('error',reject);child.once('spawn',()=>{child.unref();resolve(child)})})}
+function launchOpenUtau(exe,file){return new Promise((resolve,reject)=>{const child=spawn(exe,[file],{detached:false,stdio:'ignore',windowsHide:false});child.once('error',reject);child.once('spawn',()=>resolve(child))})}
 function createWindow(){const w=new BrowserWindow({width:1480,height:940,minWidth:1050,minHeight:700,backgroundColor:'#10131b',title:'Vocalizer Studio',webPreferences:{preload:path.join(__dirname,'preload.js'),contextIsolation:true,nodeIntegration:false}});w.loadFile(path.join(__dirname,'index.html'));w.webContents.setWindowOpenHandler(({url})=>{if(url.startsWith('https://'))shell.openExternal(url);return{action:'deny'}});return w}
 ipcMain.handle('project:save',async(_,data)=>{const r=await dialog.showSaveDialog({defaultPath:'untitled.vocalizer.json',filters:[{name:'Vocalizer project',extensions:['json']}]});if(r.canceled)return{canceled:true};await fs.writeFile(r.filePath,JSON.stringify(data,null,2));return{canceled:false,filePath:r.filePath}});
 ipcMain.handle('project:open',async()=>{const r=await dialog.showOpenDialog({properties:['openFile'],filters:[{name:'Vocalizer project',extensions:['json']}]});if(r.canceled)return{canceled:true};return{canceled:false,data:JSON.parse(await fs.readFile(r.filePaths[0],'utf8'))}});
 ipcMain.handle('openutau:install',async event=>{try{const exe=await ensureOpenUtau(msg=>event.sender.send('openutau:install-progress',msg));return{installed:true,path:exe}}catch(e){return{installed:false,reason:e.message}}});
 ipcMain.handle('openutau:status',async()=>{const s=await readSettings();if(s.openUtauPath){try{await fs.access(s.openUtauPath);return{configured:true,path:s.openUtauPath}}catch{}}const exe=await findExe(appData()).catch(()=>null);return{configured:!!exe,path:exe||''}});
 ipcMain.handle('openutau:export-and-launch',async(_,ust)=>{const r=await dialog.showSaveDialog({defaultPath:'VocalizerSong.ust',filters:[{name:'UTAU/OpenUtau sequence',extensions:['ust']}]});if(r.canceled)return{canceled:true};await fs.writeFile(r.filePath,ust,'utf8');try{const exe=await ensureOpenUtau();await launchOpenUtau(exe,r.filePath);return{canceled:false,filePath:r.filePath,launched:true}}catch(e){return{canceled:false,filePath:r.filePath,launched:false,reason:e.message}}});
-ipcMain.handle('openutau:preview',async(_,ust)=>{try{const exe=await ensureOpenUtau();if(openUtauPreview&&!openUtauPreview.killed)openUtauPreview.kill();const file=path.join(os.tmpdir(),'VocalizerPreview-'+Date.now()+'.ust');await fs.writeFile(file,ust,'utf8');openUtauPreview=await launchOpenUtau(exe,file);return{launched:true,filePath:file}}catch(e){openUtauPreview=null;return{launched:false,reason:e.message}}});
-ipcMain.handle('openutau:stop-preview',async()=>{if(openUtauPreview&&!openUtauPreview.killed){try{openUtauPreview.kill()}catch{}openUtauPreview=null;return{stopped:true}}return{stopped:false}});
+ipcMain.handle('openutau:preview',async(_,ust)=>{try{const exe=await ensureOpenUtau();await stopOpenUtauPreview();const file=path.join(os.tmpdir(),'VocalizerPreview-'+Date.now()+'.ust');await fs.writeFile(file,ust,'utf8');openUtauPreview=await launchOpenUtau(exe,file);openUtauPreviewPid=openUtauPreview.pid;openUtauPreview.once('exit',()=>{openUtauPreview=null;openUtauPreviewPid=null});return{launched:true,filePath:file,pid:openUtauPreviewPid}}catch(e){openUtauPreview=null;openUtauPreviewPid=null;return{launched:false,reason:e.message}}});
+async function stopOpenUtauPreview(){if(previewStopInProgress)return true;previewStopInProgress=true;try{const pid=openUtauPreviewPid||openUtauPreview?.pid;if(pid&&process.platform==='win32'){try{await execFileAsync('taskkill.exe',['/PID',String(pid),'/T','/F'],{windowsHide:true})}catch{}}else if(openUtauPreview&&!openUtauPreview.killed){try{openUtauPreview.kill('SIGTERM')}catch{}}openUtauPreview=null;openUtauPreviewPid=null;return true}finally{previewStopInProgress=false}}
+ipcMain.handle('openutau:stop-preview',async()=>({stopped:await stopOpenUtauPreview()}));
 app.whenReady().then(()=>{const w=createWindow();setTimeout(()=>{ensureOpenUtau(msg=>{if(!w.isDestroyed())w.webContents.send('openutau:install-progress',msg)}).then(()=>{if(!w.isDestroyed())w.webContents.send('openutau:install-progress','OpenUtau pronto para usar.')}).catch(e=>{if(!w.isDestroyed())w.webContents.send('openutau:install-progress','Instalação automática não concluída: '+e.message)})},1200);app.on('activate',()=>{if(!BrowserWindow.getAllWindows().length)createWindow()})});
-app.on('window-all-closed',()=>{if(process.platform!=='darwin')app.quit()});
+app.on('window-all-closed',()=>{stopOpenUtauPreview().finally(()=>{if(process.platform!=='darwin')app.quit()})});
