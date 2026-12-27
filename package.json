@@ -1,6 +1,6 @@
 {
   "name": "vocalizer-studio",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Vocal editor prototype",
   "main": "src/main.js",
   "scripts": {
