@@ -1,1 +1,2 @@
-const{contextBridge,ipcRenderer}=require('electron');contextBridge.exposeInMainWorld('vocalStudio',{appVersion:'0.2.0',saveProject:data=>ipcRenderer.invoke('project:save',data),openProject:()=>ipcRenderer.invoke('project:open')});
+const{contextBridge,ipcRenderer}=require('electron');
+contextBridge.exposeInMainWorld('vocalStudio',{appVersion:'0.3.0',saveProject:data=>ipcRenderer.invoke('project:save',data),openProject:()=>ipcRenderer.invoke('project:open'),chooseOpenUtau:()=>ipcRenderer.invoke('openutau:choose'),openUtauStatus:()=>ipcRenderer.invoke('openutau:status'),exportUstAndLaunch:ust=>ipcRenderer.invoke('openutau:export-and-launch',ust)});
