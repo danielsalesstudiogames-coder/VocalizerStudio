@@ -2,17 +2,13 @@
 
 Electron desktop editor prototype. Run `npm install` then `npm start`.
 
-Includes a piano-roll note editor, Japanese/Portuguese lyric fields, note mute/delete, project JSON save/open, and an OpenUtau bridge.
+Includes a piano-roll note editor, Japanese/Portuguese lyric fields, note mute/delete, project JSON save/open, UST export, and an OpenUtau voice-preview bridge.
 
-## OpenUtau bridge
+## Voice preview
 
-1. Install OpenUtau separately on Windows.
-2. In Vocalizer Studio, click **Connect OpenUtau (.exe)** and select the OpenUtau executable.
-3. Create notes and enter lyrics in the piano roll.
-4. Click **Export UST + OpenUtau**. The app saves a UST file and attempts to launch OpenUtau with that file.
+1. Install OpenUtau separately and connect its executable in Vocalizer Studio.
+2. Install/select a compatible voicebank inside OpenUtau.
+3. Add notes and lyrics, then click **Preview Voice**. Vocalizer writes a temporary UST and opens it in OpenUtau.
+4. Press Play inside OpenUtau to hear the selected voicebank. The Vocalizer **Stop** button closes the OpenUtau preview process launched by Vocalizer.
 
-Install and select a compatible UTAU/OpenUtau voicebank inside OpenUtau. No voicebank or OpenUtau binaries are bundled.
-
-## Important limitations
-
-OpenUtau is launched as a separate application; its synthesis engine is not embedded inside Vocalizer Studio. UST export is a basic bridge and may need adjustment for complex timing, phoneme configuration, voicebank-specific settings, and language-specific lyric conversion. The Preview Tone button only plays a reference tone; it is not sung vocal synthesis. Synthesizer V voice databases are a separate licensed format and are not interchangeable with UTAU banks.
+The OpenUtau synthesis engine is not embedded in Vocalizer Studio. No voicebank or OpenUtau binaries are bundled. The basic UST export may need adjustments for phonemes, timing, and language-specific lyric conversion.
