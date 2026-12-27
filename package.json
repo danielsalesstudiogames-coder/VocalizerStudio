@@ -1,0 +1,13 @@
+{
+  "name": "vocalizer-studio",
+  "version": "0.2.0",
+  "description": "Vocal editor prototype",
+  "main": "src/main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^35.0.0"
+  }
+}
