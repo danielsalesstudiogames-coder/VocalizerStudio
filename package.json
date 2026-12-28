@@ -1,6 +1,6 @@
 {
   "name": "vocalizer-studio",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Piano roll vocal editor with in-app UTAU sample playback",
   "main": "src/main.js",
   "scripts": {
