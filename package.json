@@ -1,7 +1,7 @@
 {
   "name": "vocalizer-studio",
-  "version": "0.7.0",
-  "description": "Piano roll vocal editor with in-app UTAU sample playback",
+  "version": "0.8.0",
+  "description": "Piano-roll vocal editor with OpenUtau headless singing synthesis",
   "main": "src/main.js",
   "scripts": {
     "start": "electron .",
