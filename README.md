@@ -1,21 +1,22 @@
 # Vocalizer Studio
 
-Electron desktop editor prototype. Run `npm install` then `npm start`.
+Electron piano-roll prototype with in-app UTAU voicebank sample playback.
 
-Includes a piano-roll note editor, Japanese/Portuguese lyric fields, note mute/delete, project JSON save/open, UST export, and an OpenUtau setup/preview bridge.
+## Run
 
-## Automatic OpenUtau setup
+`npm install` then `npm start`.
 
-On first launch, Vocalizer Studio downloads the official Windows x64 portable OpenUtau package from the project's GitHub Releases and extracts it into the app's user-data folder. You can also press **Download / Install OpenUtau** to retry. No manual executable selection is needed.
+## Load a UTAU voicebank
 
-OpenUtau requires the matching Microsoft .NET Desktop Runtime for its release. If Windows reports a missing .NET runtime, install the runtime version requested by OpenUtau and restart Vocalizer Studio.
+1. Click **Import Voicebank Folder**.
+2. Choose the extracted voicebank root folder. It must contain one or more `oto.ini` files and the referenced audio samples.
+3. Select a note and enter its exact oto alias in the lyric field (for example, a Japanese CV/CVVC alias such as あ or か, depending on the bank).
+4. Click **Preview Voice** to hear the selected note, or **Play** to play all unmuted notes in the Vocalizer window.
 
-## Voice preview
+The renderer reads oto.ini aliases, offsets, consonant timing and cutoff values, decodes the referenced WAV/FLAC/OGG samples, transposes samples to the note pitch and schedules them in Web Audio. Playback and Stop are handled inside Vocalizer; Stop is repeatable and cancels scheduled/playing sample nodes.
 
-1. Install/select a compatible voicebank inside OpenUtau.
-2. Add notes and lyrics in Vocalizer Studio, then click **Preview Voice**. Vocalizer writes a temporary UST and opens it in OpenUtau.
-3. Press Play inside OpenUtau to hear the selected voicebank. Stop in Vocalizer closes the OpenUtau preview process started by Vocalizer.
+## Current engine scope — important
 
-**Integration boundary:** OpenUtau is downloaded and managed automatically, but its editor and synthesis engine still run as a separate desktop window. The current preview does not render sung audio inside the Vocalizer window. No voicebank is bundled; voicebanks have their own licenses and must be added by the user. UST export is a basic bridge and may need adjustments for phonemes, timing, and language-specific lyric conversion.
+This is an initial in-app sample-based UTAU playback engine, not a complete port of OpenUtau's synthesis/render pipeline. It currently uses direct sample playback and basic playback-rate pitch transposition. Full OpenUtau parity still requires its phonemizer/work-graph pipeline, renderer (WORLDLINE-R or Classic), voicebank subbank/prefix-map selection, detailed oto timing/overlap, pitch curves, vibrato, resampling and audio mixing. Multi-syllable Portuguese phonemization is not implemented; exact voicebank aliases work best.
 
-OpenUtau is open source under the MIT License. Its copyright and license terms remain with the OpenUtau project.
+No voicebank is bundled. Install voicebanks separately and respect each bank's license. The OpenUtau project is open source; its engine architecture and APIs are documented at https://openutau.com/ and https://github.com/stakira/OpenUtau.
