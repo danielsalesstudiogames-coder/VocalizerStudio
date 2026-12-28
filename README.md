@@ -1,35 +1,47 @@
 # Vocalizer Studio
 
-Electron piano-roll editor with local UTAU voicebank import, voicebank recording/creation and in-app sample playback.
+Electron piano-roll vocal editor with an in-app headless OpenUtau synthesis engine.
 
-## Run
+## Run the app
 
-`git pull origin main`
-`npm install`
-`npm start`
+```powershell
+git pull origin main
+npm install
+npm start
+```
 
-## Create a voicebank
+## Install the singing engine (one time)
 
-1. Open **Create Voicebank** and enter the bank name and author.
-2. Choose a starter reclist (Japanese CV, vowels, or custom aliases).
-3. Select an alias, allow microphone access, and record the syllable.
-4. Finish each recording; repeat for every alias.
-5. Choose **Create Voicebank Folder** and select a destination.
+Requirements: Windows x64, Git, and the .NET 10 SDK.
 
-Vocalizer exports one PCM WAV per recording, plus `oto.ini`, `character.txt` and `readme.txt`. The generated OTO values start at zero as a template. They must be tuned (offset, consonant, cutoff, preutterance and overlap) before the bank will work well in a UTAU-compatible synthesizer. The recording feature does not upload audio.
+From the repository root, run:
 
-## Import an existing bank
+```powershell
+powershell -ExecutionPolicy Bypass -File .\tools\setup-synthesizer.ps1
+```
 
-Use **Import Existing Bank** and choose the extracted voicebank folder containing `oto.ini` and its WAV samples. Enter the exact alias in a piano-roll note lyric to preview that sample.
+This downloads the unofficial `openutau-mcp` headless renderer and its OpenUtau source submodule, then builds `ou-render.exe` locally. It does not open the OpenUtau desktop window. The renderer is a separate open-source project and is not affiliated with OpenUtau.
 
-## Playback
+## Install Kasane Teto UTAU
 
-Play and Preview use the in-app Web Audio transport. Stop cancels currently playing and scheduled audio sources, is safe to press repeatedly, and can be followed by another playback.
+Download the official Kasane Teto UTAU voicebank from [Kasane Teto's official site](https://kasaneteto.jp/utau/). Extract the voicebank into:
 
-## Current limitations
+`%USERPROFILE%\Documents\OpenUtau\Singers\`
 
-This is a sample-based UTAU starter, not a full OpenUtau/WORLDLINE-R engine. It does not yet provide automatic phonemization, VCV/CVVC transition logic, automatic OTO analysis, pitch-preserving time stretch, multipitch subbanks, vibrato or full resampler behavior. The voicebank creator records aliases and creates the UTAU folder structure; it does not automatically create a fully tuned or production-ready voicebank. Exact aliases work best.
+The renderer reads singers from that OpenUtau data folder. You do not need to keep the OpenUtau editor open. In VocalizerStudio, press the refresh (↻) button beside the singer selector and choose Kasane Teto.
 
-No voicebanks are bundled. Respect the voicebank creator's usage terms. See the [UTAU installation guide](https://utau.us/install.html) and [OpenUtau voicebank development guide](https://openutau.com/Voicebank-development/).
+Voicebanks have their own usage terms. Follow the terms provided by the voicebank creator.
 
-The setup guide UI is an original design inspired by the step-by-step structure of UTAU installation tutorials; it does not copy their images or page layout.
+## Singing
+
+Enter Japanese lyrics supported by the Teto UTAU bank (hiragana, generally one mora per note), create notes, select Kasane Teto, and press Play or Preview. The app sends note lyrics, pitches, and beat positions to the OpenUtau headless engine, which performs phonemization and synthesis and returns a WAV for playback inside VocalizerStudio.
+
+Current first integration uses 120 BPM and WORLDLINE-R natural-pitch rendering. Notes must be monophonic (no overlapping notes) for the current sing endpoint. Lyrics should match the bank's Japanese phonemizer. Preview renders only the selected note.
+
+## Voicebank creator
+
+The separate Create Voicebank tool records samples and exports WAV, oto.ini, character.txt, and readme.txt. It creates a starter UTAU bank, not a Teto voicebank. Its OTO parameters need tuning before the bank can sing well.
+
+## Important
+
+The Stop button remains the playback stop control. The old sample-rate/pitch playback is no longer used for piano-roll singing. If the engine is missing, run the setup script above. If no singers appear, install the voicebank in the singers folder and refresh the list.
