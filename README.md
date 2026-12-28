@@ -1,22 +1,35 @@
 # Vocalizer Studio
 
-Electron piano-roll prototype with in-app UTAU voicebank sample playback.
+Electron piano-roll editor with local UTAU voicebank import, voicebank recording/creation and in-app sample playback.
 
 ## Run
 
-`npm install` then `npm start`.
+`git pull origin main`
+`npm install`
+`npm start`
 
-## Load a UTAU voicebank
+## Create a voicebank
 
-1. Click **Import Voicebank Folder**.
-2. Choose the extracted voicebank root folder. It must contain one or more `oto.ini` files and the referenced audio samples.
-3. Select a note and enter its exact oto alias in the lyric field (for example, a Japanese CV/CVVC alias such as あ or か, depending on the bank).
-4. Click **Preview Voice** to hear the selected note, or **Play** to play all unmuted notes in the Vocalizer window.
+1. Open **Create Voicebank** and enter the bank name and author.
+2. Choose a starter reclist (Japanese CV, vowels, or custom aliases).
+3. Select an alias, allow microphone access, and record the syllable.
+4. Finish each recording; repeat for every alias.
+5. Choose **Create Voicebank Folder** and select a destination.
 
-The renderer reads oto.ini aliases, offsets, consonant timing and cutoff values, decodes the referenced WAV/FLAC/OGG samples, transposes samples to the note pitch and schedules them in Web Audio. Playback and Stop are handled inside Vocalizer; Stop is repeatable and cancels scheduled/playing sample nodes.
+Vocalizer exports one PCM WAV per recording, plus `oto.ini`, `character.txt` and `readme.txt`. The generated OTO values start at zero as a template. They must be tuned (offset, consonant, cutoff, preutterance and overlap) before the bank will work well in a UTAU-compatible synthesizer. The recording feature does not upload audio.
 
-## Current engine scope — important
+## Import an existing bank
 
-This is an initial in-app sample-based UTAU playback engine, not a complete port of OpenUtau's synthesis/render pipeline. It currently uses direct sample playback and basic playback-rate pitch transposition. Full OpenUtau parity still requires its phonemizer/work-graph pipeline, renderer (WORLDLINE-R or Classic), voicebank subbank/prefix-map selection, detailed oto timing/overlap, pitch curves, vibrato, resampling and audio mixing. Multi-syllable Portuguese phonemization is not implemented; exact voicebank aliases work best.
+Use **Import Existing Bank** and choose the extracted voicebank folder containing `oto.ini` and its WAV samples. Enter the exact alias in a piano-roll note lyric to preview that sample.
 
-No voicebank is bundled. Install voicebanks separately and respect each bank's license. The OpenUtau project is open source; its engine architecture and APIs are documented at https://openutau.com/ and https://github.com/stakira/OpenUtau.
+## Playback
+
+Play and Preview use the in-app Web Audio transport. Stop cancels currently playing and scheduled audio sources, is safe to press repeatedly, and can be followed by another playback.
+
+## Current limitations
+
+This is a sample-based UTAU starter, not a full OpenUtau/WORLDLINE-R engine. It does not yet provide automatic phonemization, VCV/CVVC transition logic, automatic OTO analysis, pitch-preserving time stretch, multipitch subbanks, vibrato or full resampler behavior. The voicebank creator records aliases and creates the UTAU folder structure; it does not automatically create a fully tuned or production-ready voicebank. Exact aliases work best.
+
+No voicebanks are bundled. Respect the voicebank creator's usage terms. See the [UTAU installation guide](https://utau.us/install.html) and [OpenUtau voicebank development guide](https://openutau.com/Voicebank-development/).
+
+The setup guide UI is an original design inspired by the step-by-step structure of UTAU installation tutorials; it does not copy their images or page layout.
